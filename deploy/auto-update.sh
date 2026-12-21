@@ -3,12 +3,13 @@
 # new build, restart, health-check, and roll back automatically if anything fails.
 # Run by the openspeek-update.timer every few minutes. Safe to run by hand: deploy/auto-update.sh
 #
-# Test hooks (env): REPO, BRANCH, RESTART_CMD, HEALTH_URL (empty = skip), SKIP_TESTS=1
+# Test hooks (env): REPO, BRANCH, RESTART_APP_CMD, RESTART_PHONON_CMD, HEALTH_URL (empty = skip), SKIP_TESTS=1
 set -euo pipefail
 
 REPO="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
 BRANCH="${BRANCH:-main}"
-RESTART_CMD="${RESTART_CMD:-systemctl --user restart phonon openspeek}"
+RESTART_APP_CMD="${RESTART_APP_CMD:-systemctl --user restart openspeek}"
+RESTART_PHONON_CMD="${RESTART_PHONON_CMD:-systemctl --user restart phonon}"
 HEALTH_URL="${HEALTH_URL-http://127.0.0.1:8787/api/health}"
 USER_UNITS="${USER_UNITS:-$HOME/.config/systemd/user}"
 
@@ -42,7 +43,8 @@ if [ -f "$failed_file" ] && [ "$(cat "$failed_file")" = "$remote_sha" ]; then
 fi
 
 prev="$local_sha"
-swapped=0
+restarted_app=0
+restarted_phonon=0
 log "updating $(git rev-parse --short "$prev") -> $(git rev-parse --short "$remote_sha")"
 changed=$(git diff --name-only "$prev" "$remote_sha")
 git merge --ff-only --quiet "origin/$BRANCH"
@@ -57,7 +59,9 @@ rollback() {
     npm ci --no-audit --no-fund >/dev/null 2>&1 || true
     (cd server && npm ci --omit=dev --no-audit --no-fund >/dev/null 2>&1) || true
   fi
-  if [ "$swapped" = 1 ]; then $RESTART_CMD || true; fi
+  # Re-restart whatever the failed update had restarted, so it runs the old code again.
+  if [ "$restarted_phonon" = 1 ]; then $RESTART_PHONON_CMD || true; fi
+  if [ "$restarted_app" = 1 ]; then $RESTART_APP_CMD || true; fi
   exit 1
 }
 
@@ -78,8 +82,15 @@ fi
 rm -rf dist.old
 [ -d dist ] && mv dist dist.old
 mv dist.new dist
-swapped=1
-$RESTART_CMD || rollback "restart"
+
+# Restart only what the change needs. The app serves dist/ from disk on every request, so a client-only
+# change needs no restart. Phonon is a separate program that never depends on this repo's code.
+need_app=0; need_phonon=0
+echo "$changed" | grep -qE '^(server/|deploy/openspeek\.service$)' && need_app=1
+echo "$changed" | grep -qx 'deploy/phonon.service' && need_phonon=1
+if [ "$need_phonon" = 1 ]; then restarted_phonon=1; $RESTART_PHONON_CMD || rollback "phonon restart"; fi
+if [ "$need_app" = 1 ]; then restarted_app=1; $RESTART_APP_CMD || rollback "app restart"; fi
+log "restarted: app=$need_app phonon=$need_phonon (client-only changes need neither)"
 
 if [ -n "$HEALTH_URL" ]; then
   ok=0
