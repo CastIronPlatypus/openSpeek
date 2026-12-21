@@ -9,3 +9,8 @@
 Redeploy after `git pull`: `deploy/install.sh`
 Status: `systemctl --user status openspeek openspeek-health.timer; tailscale serve status`
 Logs: `journalctl --user -u openspeek -u phonon -f`
+
+## Auto-update
+`openspeek-update.timer` runs `deploy/auto-update.sh` every 5 minutes (and 3 min after boot). If `origin/main` has new commits it fast-forwards, runs typecheck + all tests, builds into `dist.new`, swaps it in, restarts `phonon` and `openspeek`, and checks `/api/health`. Any failure rolls back to the previous commit and build, and that commit is not retried until a newer one is pushed. It refuses to run if the checkout has uncommitted changes or has diverged from origin (e.g. unpushed local commits plus new remote ones). Pull-based because the host is tailnet-only, so GitHub can't call it.
+Logs: `journalctl --user -u openspeek-update`. Run now: `systemctl --user start openspeek-update`.
+It does not rebuild the Phonon server binary; re-run `deploy/build-phonon-server.sh` by hand for that.

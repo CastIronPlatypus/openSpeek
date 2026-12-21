@@ -1,0 +1,9 @@
+[Unit]
+Description=openSpeek auto-update (pull origin/main, test, build, restart, roll back on failure)
+
+[Service]
+Type=oneshot
+TimeoutStartSec=20min
+WorkingDirectory=/data/projects/openSpeek
+Environment=PATH=/home/ubuntu/.nvm/versions/node/v25.9.0/bin:/home/ubuntu/.local/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/data/projects/openSpeek/deploy/auto-update.sh
