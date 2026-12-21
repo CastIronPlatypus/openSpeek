@@ -48,7 +48,8 @@ export class ServerConnection {
   }
 
   request(path: string, init?: RequestInit): Promise<Response> {
-    return this.fetcher(`${this.base}${path}`, init);
+    // Relative when the server is the page's own origin, so the app also works under a path prefix (/openspeek/).
+    return this.fetcher(`${this.base || '.'}${path}`, init);
   }
 
   /** Never rejects. Answers from a cache younger than `maxAgeMs`. */

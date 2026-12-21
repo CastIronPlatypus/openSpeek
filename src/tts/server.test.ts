@@ -99,7 +99,7 @@ describe('RemoteEngine', () => {
     );
     const result = await edge.synth('Hello world', { voice: 'en-US-AriaNeural' });
     const [url, init] = fetcher.mock.calls[0];
-    expect(url).toBe('/api/tts');
+    expect(url).toBe('./api/tts');
     expect(JSON.parse(String(init?.body))).toEqual({ engine: 'edge', text: 'Hello world', voice: 'en-US-AriaNeural' });
     expect(decode).toHaveBeenCalledWith(expect.any(ArrayBuffer), 24000);
     expect(new Uint8Array(decode.mock.calls[0][0])).toEqual(new Uint8Array([97, 98, 99, 100]));

@@ -115,7 +115,7 @@ describe('sendFeedback', () => {
   it('uses the same origin for an empty server URL', async () => {
     const fetcher = vi.fn(async () => json({ ok: true, id: 'x' }, 201));
     await sendFeedback(INPUT, { baseUrl: '', fetcher, env: ENV });
-    expect(fetcher.mock.calls[0]).toContain('/api/feedback');
+    expect(fetcher.mock.calls[0]).toContain('./api/feedback');
   });
 
   it("rejects with the server's message or a readable network error", async () => {

@@ -12,4 +12,4 @@ systemctl --user daemon-reload
 systemctl --user enable --now openspeek.service openspeek-health.timer
 systemctl --user restart openspeek
 sudo loginctl enable-linger "$USER"
-tailscale serve --bg --https=443 http://127.0.0.1:8787
+tailscale serve --bg --https=443 --set-path=/openspeek http://127.0.0.1:8787

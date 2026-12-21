@@ -1,8 +1,8 @@
-# openSpeek deployment runbook (host `ares`, https://ares.tail2a835b.ts.net/)
+# openSpeek deployment runbook (host `ares`, https://ares.tail2a835b.ts.net/openspeek/)
 
 - App: user systemd unit `openspeek` (Node, 127.0.0.1:8787, Restart=always). Starts at boot via user linger.
 - Health: timer `openspeek-health` hits /api/health every minute and restarts the app on failure.
-- HTTPS: `tailscale serve` (config persists in tailscaled, which is enabled at boot). Tailnet only.
+- HTTPS: `tailscale serve --set-path=/openspeek` (prefix stripped before the app; config persists in tailscaled, enabled at boot). Tailnet only. Nothing is served at `/`. The client uses relative `./api/...` URLs so it works under the prefix.
 - Speech: in-browser Phonon, Edge TTS, and server-side Phonon via the native `ptts` CLI (no Docker; Docker is disabled on this host).
 - Feedback is stored in `.feedback/` (gitignored? add it if needed).
 

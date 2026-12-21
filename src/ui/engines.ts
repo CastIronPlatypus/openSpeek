@@ -52,5 +52,5 @@ export function serverEnginesHint(status: ServerStatus | null): string | null {
 
 /** URL import proxy prefix for the server's page fetcher; `''` serverUrl means same origin. */
 export function serverFetchPrefix(serverUrl: string): string {
-  return `${serverUrl.trim().replace(/\/+$/, '')}/api/fetch?url=`;
+  return `${serverUrl.trim().replace(/\/+$/, '') || '.'}/api/fetch?url=`;
 }

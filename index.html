@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <title>openSpeek</title>
+    <script>
+      // Assets are relative; without the trailing slash (e.g. /openspeek) they would resolve one level up.
+      if (!location.pathname.endsWith('/')) location.replace(location.pathname + '/' + location.search + location.hash);
+    </script>
   </head>
   <body>
     <div id="root"></div>

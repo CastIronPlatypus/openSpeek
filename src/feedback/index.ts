@@ -134,7 +134,7 @@ export async function sendFeedback(input: FeedbackInput, opts: SendOptions): Pro
   const where = base || globalThis.location?.origin || 'this site';
   let res: Response;
   try {
-    res = await fetcher(`${base}/api/feedback`, {
+    res = await fetcher(`${base || '.'}/api/feedback`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(buildFeedbackBody(input, opts.env)),
