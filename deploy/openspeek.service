@@ -1,10 +1,12 @@
 [Unit]
 Description=openSpeek (app + API on 127.0.0.1:8787)
 StartLimitIntervalSec=0
+After=phonon.service
+Wants=phonon.service
 
 [Service]
 WorkingDirectory=/data/projects/openSpeek
-Environment=PHONON_CMD=/home/ubuntu/.local/bin/ptts HOST=127.0.0.1 PORT=8787 NODE_ENV=production FEEDBACK_DIR=/data/projects/openSpeek/.feedback
+Environment=PHONON_URL=http://127.0.0.1:8880 HOST=127.0.0.1 PORT=8787 NODE_ENV=production FEEDBACK_DIR=/data/projects/openSpeek/.feedback
 ExecStart=/home/ubuntu/.nvm/versions/node/v25.9.0/bin/node server/src/index.js
 Restart=always
 RestartSec=3

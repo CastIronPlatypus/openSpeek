@@ -1,0 +1,12 @@
+[Unit]
+Description=Phonon speech server (model stays loaded), 127.0.0.1:8880 only
+StartLimitIntervalSec=0
+
+[Service]
+Environment=PTTS_LANG=en PTTS_QUANT=q8 PTTS_MAX_CONCURRENT_REQUESTS=1
+ExecStart=/home/ubuntu/.local/bin/ptts-openai-server --addr 127.0.0.1:8880
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=default.target
