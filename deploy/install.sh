@@ -1,0 +1,15 @@
+#!/bin/sh
+# Rebuild/redeploy openSpeek on this machine. See deploy/RUNBOOK.md.
+set -e
+cd "$(dirname "$0")/.."
+npm ci --no-audit --no-fund
+(cd server && npm ci --omit=dev --no-audit --no-fund)
+npm run build
+command -v ptts >/dev/null || uv tool install ptts
+mkdir -p ~/.config/systemd/user
+cp deploy/openspeek*.service deploy/openspeek*.timer ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now openspeek.service openspeek-health.timer
+systemctl --user restart openspeek
+sudo loginctl enable-linger "$USER"
+tailscale serve --bg --https=443 http://127.0.0.1:8787

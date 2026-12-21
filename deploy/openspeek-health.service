@@ -1,0 +1,5 @@
+[Unit]
+Description=openSpeek health check; restarts the app if /api/health fails
+[Service]
+Type=oneshot
+ExecStart=/bin/sh -c 'curl -fsS -m 10 http://127.0.0.1:8787/api/health >/dev/null || systemctl --user restart openspeek'
